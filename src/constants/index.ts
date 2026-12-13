@@ -30,6 +30,28 @@ export {
 export { type LinkableAccount, LinkableAccounts, getLinkableAccount } from './linkable-accounts.js'
 export { PingSkillRoleAllowedRoleKeys } from './skill-roles.js'
 export {
+  type CandidateIssue,
+  DRAW_SIZE,
+  type DrawnIssue,
+  drawIssues,
+  FindWorkExcludedRepos,
+  FindWorkMarkerLabels,
+  FindWorkPoints,
+  type FindWorkPointsConfig,
+  issueInTeamRepos,
+  MATCHED_SLOTS,
+  partitionByTeamRepos,
+} from './find-work.js'
+export {
+  type FileAuthorIndex,
+  fileKey,
+  isNoiseFile,
+  type OpenPullRequest,
+  REVIEW_SUGGESTION_LIMIT,
+  type ReviewSuggestion,
+  suggestReviews,
+} from './review-suggestions.js'
+export {
   KudosEmoji,
   KudosGiveAllowedRoleIds,
   KudosGiveAllowedRoleKeys,
