@@ -69,12 +69,15 @@ function mockScheduledEvent(partial: MockScheduledEventOverrides = {}): GuildSch
   } as GuildScheduledEvent
 }
 
+const TEST_GUILD_ID = 'test_guild_id'
+
 function mockClientWithGuild(events: GuildScheduledEvent[]): Client {
   const collection = new Collection<string, GuildScheduledEvent>()
   for (const e of events) {
     collection.set(e.id, e)
   }
   const guild = {
+    id: TEST_GUILD_ID,
     name: 'DGGPATestServer',
     scheduledEvents: {
       fetch: vi.fn().mockResolvedValue(collection),
@@ -83,8 +86,8 @@ function mockClientWithGuild(events: GuildScheduledEvent[]): Client {
   return {
     guilds: {
       cache: {
-        find: (pred: (g: { name: string }) => boolean) =>
-          pred(guild as { name: string }) ? guild : undefined,
+        find: (pred: (g: { id: string; name: string }) => boolean) =>
+          pred(guild) ? guild : undefined,
       },
     },
   } as unknown as Client
@@ -202,6 +205,15 @@ describe('listWindowForDiscordEvents', () => {
 })
 
 describe('syncDggpScheduledEventsToGoogle', () => {
+  // The sync looks up the guild by `DISCORD_GUILD_ID`; pin it so a value exported in the
+  // developer's shell or CI environment can't make the mock guild unreachable.
+  beforeEach(() => {
+    vi.stubEnv('DISCORD_GUILD_ID', TEST_GUILD_ID)
+  })
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
   it('updates when list misses the link but findEventByDiscordId resolves the Google event', async () => {
     const ev = mockScheduledEvent({ name: 'From find' })
     const client = mockClientWithGuild([ev])
